@@ -14,11 +14,9 @@
 #include "SubgraphCounting/Option.h"
 #include "SubgraphCounting/CardinalityEstimation.h"
 
-/************************** 命名空间 *************************/
 using namespace std;
 using namespace GraphLib;
 
-/**************************** 全局变量 *************************/
 std::set<std::string> scientific_type_results = {"#CandTree"};
 std::set<std::string> double_type_results = {
      "Est", "CSBuildTime", "TreeCountTime", "TreeSampleTime", "GraphSampleTime", "QueryTime"
@@ -89,7 +87,7 @@ int32_t main(int argc, char *argv[]) {
 
     string data_path = "../dataset/"+dataset+"/"+dataset+".graph";
     read_ans(dataset);
-    DataGraph D; //数据图
+    DataGraph D; 
 
     std::cout << "[Perf] Begin Indexing ..." << std::endl;
     D.LoadLabeledGraph(data_path);
@@ -104,30 +102,23 @@ int32_t main(int argc, char *argv[]) {
 
 
     for (size_t i = 0; i < query_names.size(); i++) {
-        // 创建并初始化 PatternGraph
-        auto P = std::make_unique<PatternGraph>(); // 使用智能指针
+        auto P = std::make_unique<PatternGraph>(); 
         string query_name = query_names[i];
-        
-        // 加载和处理查询图
         P->LoadLabeledGraph(query_name);
         P->ProcessPattern(D);
         P->EnumerateLocalTriangles();
         P->EnumerateLocalFourCycles();
         
-        // 更新全局最大参数
         opt.MAX_QUERY_VERTEX = std::max(opt.MAX_QUERY_VERTEX, P->GetNumVertices());
         opt.MAX_QUERY_EDGE = std::max(opt.MAX_QUERY_EDGE, P->GetNumEdges());
         
-        // 立即处理当前 PatternGraph
         cout << "Start Processing " << query_name << endl;
         try {
             CardinalityEstimation::FaSTestCardinalityEstimation local_estimator(&D, opt);
-            double est = local_estimator.EstimateEmbeddings(P.get()); // 获取原始指针
+            double est = local_estimator.EstimateEmbeddings(P.get()); 
     
             dict query_result = local_estimator.GetResult();
             query_result["Est"] = est;
-            
-            // [保持原有的打印逻辑...]
             for (auto &key : print_order) {
                 if (query_result.find(key) == query_result.end()) continue;
                     any value = query_result[key];
